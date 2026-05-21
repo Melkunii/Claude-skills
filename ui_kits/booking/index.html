@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book an Appointment</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:        #1a1a1a;
+      --ink-2:      #4a4a4a;
+      --ink-3:      #8a8a8a;
+      --ink-4:      #c4c4c4;
+      --surface:    #ffffff;
+      --surface-2:  #f7f6f4;
+      --surface-3:  #eeecea;
+      --border:     rgba(0,0,0,0.08);
+      --accent:     #2d6a4f;
+      --accent-dim: #1b4332;
+      --accent-bg:  #d8f3dc;
+      --accent-bg2: #b7e4c7;
+      --danger:     #c0392b;
+      --danger-bg:  #fdf0ee;
+
+      --radius-sm:  6px;
+      --radius-md:  12px;
+      --radius-lg:  20px;
+      --radius-xl:  28px;
+
+      --shadow-sm:  0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md:  0 4px 16px rgba(0,0,0,0.09), 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-lg:  0 12px 40px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+
+      --dur-fast:   150ms;
+      --dur-normal: 300ms;
+      --ease-out:   cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--surface-2);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: grid;
+      place-items: start center;
+      padding: 24px 16px 64px;
+    }
+
+    /* ── Layout ── */
+
+    .booking-shell {
+      width: 100%;
+      max-width: 880px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 0;
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      min-height: 640px;
+    }
+
+    /* ── Sidebar ── */
+
+    .sidebar {
+      background: var(--ink);
+      color: #fff;
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 200% 120% at 20% 90%, rgba(45,106,79,0.45) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg { display: block; }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+
+    .service-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .service-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 8px;
+    }
+
+    .service-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      text-wrap: balance;
+    }
+
+    .service-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+      margin-top: 12px;
+    }
+
+    .service-meta span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ── Steps ── */
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      opacity: 0.4;
+      transition-property: opacity;
+      transition-duration: var(--dur-normal);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .step-item.active { opacity: 1; }
+    .step-item.done   { opacity: 0.65; }
+
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition-property: background, border-color;
+      transition-duration: var(--dur-normal);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .step-item.active .step-dot {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .step-item.done .step-dot {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.12);
+    }
+
+    .step-label {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* ── Main panel ── */
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Progress bar ── */
+
+    .progress-bar-track {
+      height: 3px;
+      background: var(--surface-3);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition-property: width;
+      transition-duration: var(--dur-normal);
+      transition-timing-function: var(--ease-out);
+    }
+
+    /* ── Panel header ── */
+
+    .panel-header {
+      padding: 32px 36px 0;
+    }
+
+    .panel-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .panel-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .panel-subtitle {
+      font-size: 14px;
+      color: var(--ink-2);
+      margin-top: 4px;
+      text-wrap: pretty;
+    }
+
+    /* ── Step panels ── */
+
+    .step-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .step-panel.active { display: flex; }
+
+    /* ── Service grid ── */
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 24px 36px;
+      flex: 1;
+    }
+
+    .service-option {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      cursor: pointer;
+      transition-property: border-color, background, box-shadow, transform;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+      position: relative;
+      user-select: none;
+    }
+
+    .service-option:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .service-option:active { transform: scale(0.985); }
+
+    .service-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .service-option-check {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-4);
+      display: grid;
+      place-items: center;
+      transition-property: background, border-color;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .service-option.selected .service-option-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .service-option-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-3);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      transition-property: background;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .service-option.selected .service-option-icon { background: var(--accent-bg2); }
+
+    .service-option-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 3px;
+    }
+
+    .service-option-desc {
+      font-size: 12px;
+      color: var(--ink-3);
+      text-wrap: pretty;
+      line-height: 1.4;
+    }
+
+    .service-option-price {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent-dim);
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Calendar ── */
+
+    .calendar-wrap {
+      padding: 24px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-month-label {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+      transition-property: background, border-color, color;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+      position: relative;
+    }
+
+    .icon-btn::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+    }
+
+    .icon-btn:hover { background: var(--surface-3); border-color: var(--ink-4); color: var(--ink); }
+    .icon-btn:active { background: var(--surface-3); transform: scale(0.92); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-day-header {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition-property: background, color, transform;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+      position: relative;
+      border: 1px solid transparent;
+    }
+
+    .cal-day:hover:not(.disabled):not(.empty) {
+      background: var(--surface-3);
+    }
+
+    .cal-day:active:not(.disabled):not(.empty) { transform: scale(0.88); }
+
+    .cal-day.empty { cursor: default; }
+
+    .cal-day.disabled {
+      color: var(--ink-4);
+      cursor: not-allowed;
+    }
+
+    .cal-day.today { font-weight: 700; }
+
+    .cal-day.today::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .cal-day.selected {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      border-color: var(--accent-dim);
+    }
+
+    .cal-day.selected::after { display: none; }
+
+    /* ── Time slots ── */
+
+    .time-slots-section { }
+
+    .time-slots-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 10px;
+    }
+
+    .time-slots-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .time-slot {
+      padding: 7px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition-property: background, border-color, color, transform;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+      position: relative;
+    }
+
+    .time-slot::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+    }
+
+    .time-slot:hover { border-color: var(--accent); color: var(--accent); }
+    .time-slot:active { transform: scale(0.93); }
+    .time-slot.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .time-slot.booked  { color: var(--ink-4); border-color: var(--surface-3); cursor: not-allowed; background: var(--surface-2); text-decoration: line-through; }
+
+    /* ── Form ── */
+
+    .form-body {
+      padding: 24px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--ink-2);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      transition-property: border-color, box-shadow;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(45,106,79,0.15);
+    }
+
+    .field input.error { border-color: var(--danger); }
+    .field input.error:focus { box-shadow: 0 0 0 3px rgba(192,57,43,0.15); }
+
+    .field-error {
+      font-size: 11px;
+      color: var(--danger);
+      display: none;
+    }
+
+    .field.has-error .field-error { display: block; }
+
+    .field textarea { resize: vertical; min-height: 80px; }
+
+    .phone-row {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 8px;
+    }
+
+    /* ── Confirm ── */
+
+    .confirm-body {
+      padding: 24px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .confirm-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .confirm-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 12px;
+    }
+
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 14px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+
+    .confirm-row:last-child { border-bottom: none; }
+
+    .confirm-row-label { color: var(--ink-2); flex-shrink: 0; }
+
+    .confirm-row-value {
+      font-weight: 500;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-bg2);
+      border-radius: var(--radius-md);
+    }
+
+    .total-label { font-size: 14px; font-weight: 600; color: var(--accent-dim); }
+    .total-value { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--accent-dim); font-variant-numeric: tabular-nums; }
+
+    /* ── Success ── */
+
+    .success-body {
+      padding: 40px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--accent-bg);
+      border: 1.5px solid var(--accent-bg2);
+      display: grid;
+      place-items: center;
+      animation: pop var(--dur-normal) var(--ease-out) both;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .success-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .success-sub {
+      font-size: 14px;
+      color: var(--ink-2);
+      max-width: 280px;
+      text-wrap: pretty;
+    }
+
+    .success-ref {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 8px 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--ink-2);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Footer ── */
+
+    .panel-footer {
+      padding: 20px 36px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 22px;
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition-property: background, color, box-shadow, transform, border-color;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+      position: relative;
+      min-height: 40px;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(45,106,79,0.3), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dim);
+      box-shadow: 0 4px 12px rgba(45,106,79,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      box-shadow: 0 1px 2px rgba(45,106,79,0.2);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { background: var(--surface-3); color: var(--ink); }
+    .btn-ghost:active { transform: scale(0.97); }
+
+    .btn-outline-accent {
+      background: transparent;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+    }
+
+    .btn-outline-accent:hover { background: var(--accent-bg); }
+    .btn-outline-accent:active { transform: scale(0.97); }
+
+    /* ── Responsive ── */
+
+    @media (max-width: 640px) {
+      body { padding: 0 0 48px; }
+
+      .booking-shell {
+        grid-template-columns: 1fr;
+        border-radius: 0;
+        box-shadow: none;
+        border: none;
+        min-height: 100dvh;
+      }
+
+      .sidebar { padding: 24px 20px; gap: 20px; }
+      .steps-list { flex-direction: row; flex-wrap: wrap; gap: 0 16px; }
+      .step-item { padding: 6px 0; }
+
+      .panel-header { padding: 24px 20px 0; }
+      .services-grid { padding: 16px 20px; grid-template-columns: 1fr; }
+      .calendar-wrap { padding: 16px 20px; }
+      .form-body { padding: 16px 20px; }
+      .confirm-body { padding: 16px 20px; }
+      .success-body { padding: 32px 20px; }
+      .panel-footer { padding: 16px 20px 24px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="booking-shell">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="2" y="4" width="14" height="11" rx="2" stroke="#fff" stroke-width="1.5"/>
+            <path d="M6 2v4M12 2v4M2 8h14" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="brand-name">Calendr</span>
+      </div>
+
+      <div class="service-card" id="sidebar-service-card">
+        <div class="service-label">Selected service</div>
+        <div class="service-name" id="sidebar-service-name">Choose a service</div>
+        <div class="service-meta">
+          <span id="sidebar-duration">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+              <circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M6.5 4v3l2 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            <span>—</span>
+          </span>
+          <span id="sidebar-price">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+              <circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M6.5 4v5M5 5.5h2.5a1 1 0 0 1 0 2H5a1 1 0 0 0 0 2H8" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+            </svg>
+            <span>—</span>
+          </span>
+        </div>
+      </div>
+
+      <nav aria-label="Booking steps">
+        <ol class="steps-list" id="steps-list">
+          <li class="step-item active" data-step="1">
+            <div class="step-dot" aria-hidden="true">1</div>
+            <span class="step-label">Service</span>
+          </li>
+          <li class="step-item" data-step="2">
+            <div class="step-dot" aria-hidden="true">2</div>
+            <span class="step-label">Date & Time</span>
+          </li>
+          <li class="step-item" data-step="3">
+            <div class="step-dot" aria-hidden="true">3</div>
+            <span class="step-label">Your Info</span>
+          </li>
+          <li class="step-item" data-step="4">
+            <div class="step-dot" aria-hidden="true">4</div>
+            <span class="step-label">Confirm</span>
+          </li>
+        </ol>
+      </nav>
+    </aside>
+
+    <!-- ── Main ── -->
+    <main class="main">
+      <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" aria-label="Booking progress">
+        <div class="progress-bar-fill" id="progress-fill" style="width:25%"></div>
+      </div>
+
+      <!-- Step 1 — Service -->
+      <section class="step-panel active" id="panel-1" aria-labelledby="panel-1-title">
+        <div class="panel-header">
+          <div class="panel-eyebrow">Step 1 of 4</div>
+          <h1 class="panel-title" id="panel-1-title">What can we help you with?</h1>
+          <p class="panel-subtitle">Select the service you'd like to book.</p>
+        </div>
+
+        <div class="services-grid" role="listbox" aria-label="Available services" id="services-grid">
+
+          <div class="service-option" role="option" aria-selected="false" tabindex="0" data-service="consultation" data-name="Strategy Consultation" data-duration="60 min" data-price="$120">
+            <div class="service-option-check" aria-hidden="true">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="service-option-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 2C5.6 2 2 5.6 2 10s3.6 8 8 8 8-3.6 8-8-3.6-8-8-8z" stroke="var(--ink-2)" stroke-width="1.4"/>
+                <path d="M10 6v5l3 2" stroke="var(--ink-2)" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="service-option-name">Strategy Consultation</div>
+            <div class="service-option-desc">1-on-1 session to plan your roadmap and set clear goals.</div>
+            <div class="service-option-price">$120 · 60 min</div>
+          </div>
+
+          <div class="service-option" role="option" aria-selected="false" tabindex="0" data-service="design" data-name="Design Review" data-duration="45 min" data-price="$90">
+            <div class="service-option-check" aria-hidden="true">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="service-option-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <rect x="3" y="3" width="14" height="14" rx="2" stroke="var(--ink-2)" stroke-width="1.4"/>
+                <path d="M7 10l2.5 2.5L14 7" stroke="var(--ink-2)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="service-option-name">Design Review</div>
+            <div class="service-option-desc">Expert critique of your designs with actionable improvements.</div>
+            <div class="service-option-price">$90 · 45 min</div>
+          </div>
+
+          <div class="service-option" role="option" aria-selected="false" tabindex="0" data-service="code" data-name="Code Audit" data-duration="90 min" data-price="$180">
+            <div class="service-option-check" aria-hidden="true">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="service-option-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M7 7l-4 3 4 3M13 7l4 3-4 3M11 5l-2 10" stroke="var(--ink-2)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="service-option-name">Code Audit</div>
+            <div class="service-option-desc">Thorough review of your codebase for quality and security.</div>
+            <div class="service-option-price">$180 · 90 min</div>
+          </div>
+
+          <div class="service-option" role="option" aria-selected="false" tabindex="0" data-service="intro" data-name="Free Intro Call" data-duration="20 min" data-price="Free">
+            <div class="service-option-check" aria-hidden="true">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="service-option-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 2a8 8 0 1 0 0 16A8 8 0 0 0 10 2z" stroke="var(--ink-2)" stroke-width="1.4"/>
+                <path d="M10 9v1m0 4v.5" stroke="var(--ink-2)" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="10" cy="7" r="0.8" fill="var(--ink-2)"/>
+              </svg>
+            </div>
+            <div class="service-option-name">Free Intro Call</div>
+            <div class="service-option-desc">Short call to see if we're a good fit before committing.</div>
+            <div class="service-option-price">Free · 20 min</div>
+          </div>
+
+        </div>
+
+        <div class="panel-footer">
+          <span></span>
+          <button class="btn btn-primary" id="step1-next" disabled aria-disabled="true">
+            Continue
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 2 — Date & Time -->
+      <section class="step-panel" id="panel-2" aria-labelledby="panel-2-title" hidden>
+        <div class="panel-header">
+          <div class="panel-eyebrow">Step 2 of 4</div>
+          <h2 class="panel-title" id="panel-2-title">Pick a date and time</h2>
+          <p class="panel-subtitle">All times shown in your local timezone.</p>
+        </div>
+
+        <div class="calendar-wrap">
+          <div class="calendar-header">
+            <div class="cal-nav">
+              <button class="icon-btn" id="cal-prev" aria-label="Previous month">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M9 11L5 7l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <span class="cal-month-label" id="cal-month-label" aria-live="polite"></span>
+              <button class="icon-btn" id="cal-next" aria-label="Next month">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="cal-grid" id="cal-grid" role="grid" aria-label="Calendar">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="time-slots-section" id="time-slots-section" hidden>
+            <div class="time-slots-label" id="time-slots-heading"></div>
+            <div class="time-slots-grid" id="time-slots-grid" role="listbox" aria-label="Available times">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button class="btn btn-ghost" id="step2-back">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M9 11L5 7l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back
+          </button>
+          <button class="btn btn-primary" id="step2-next" disabled aria-disabled="true">
+            Continue
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 3 — Your Info -->
+      <section class="step-panel" id="panel-3" aria-labelledby="panel-3-title" hidden>
+        <div class="panel-header">
+          <div class="panel-eyebrow">Step 3 of 4</div>
+          <h2 class="panel-title" id="panel-3-title">Tell us about yourself</h2>
+          <p class="panel-subtitle">We'll send your confirmation to this address.</p>
+        </div>
+
+        <form class="form-body" id="contact-form" novalidate>
+          <div class="form-row">
+            <div class="field" id="field-first">
+              <label for="first-name">First name</label>
+              <input type="text" id="first-name" name="firstName" autocomplete="given-name" placeholder="Alex" required />
+              <span class="field-error" role="alert">Please enter your first name.</span>
+            </div>
+            <div class="field" id="field-last">
+              <label for="last-name">Last name</label>
+              <input type="text" id="last-name" name="lastName" autocomplete="family-name" placeholder="Morgan" required />
+              <span class="field-error" role="alert">Please enter your last name.</span>
+            </div>
+          </div>
+
+          <div class="field" id="field-email">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="alex@example.com" required />
+            <span class="field-error" role="alert">Please enter a valid email address.</span>
+          </div>
+
+          <div class="field" id="field-phone">
+            <label for="phone">Phone (optional)</label>
+            <div class="phone-row">
+              <select id="phone-prefix" name="phonePrefix" autocomplete="tel-country-code" aria-label="Country code">
+                <option value="+1">🇺🇸 +1</option>
+                <option value="+44">🇬🇧 +44</option>
+                <option value="+49">🇩🇪 +49</option>
+                <option value="+33">🇫🇷 +33</option>
+                <option value="+61">🇦🇺 +61</option>
+                <option value="+81">🇯🇵 +81</option>
+              </select>
+              <input type="tel" id="phone" name="phone" autocomplete="tel-national" placeholder="555 012 3456" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notes">Notes (optional)</label>
+            <textarea id="notes" name="notes" placeholder="Anything you'd like us to know before the call…"></textarea>
+          </div>
+        </form>
+
+        <div class="panel-footer">
+          <button class="btn btn-ghost" id="step3-back">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M9 11L5 7l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back
+          </button>
+          <button class="btn btn-primary" id="step3-next">
+            Review booking
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 4 — Confirm -->
+      <section class="step-panel" id="panel-4" aria-labelledby="panel-4-title" hidden>
+        <div class="panel-header">
+          <div class="panel-eyebrow">Step 4 of 4</div>
+          <h2 class="panel-title" id="panel-4-title">Confirm your booking</h2>
+          <p class="panel-subtitle">Review the details before we lock in your slot.</p>
+        </div>
+
+        <div class="confirm-body">
+          <div class="confirm-card">
+            <div class="confirm-section-title">Appointment</div>
+            <div class="confirm-row">
+              <span class="confirm-row-label">Service</span>
+              <span class="confirm-row-value" id="confirm-service">—</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-row-label">Date</span>
+              <span class="confirm-row-value" id="confirm-date">—</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-row-label">Time</span>
+              <span class="confirm-row-value" id="confirm-time">—</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-row-label">Duration</span>
+              <span class="confirm-row-value" id="confirm-duration">—</span>
+            </div>
+          </div>
+
+          <div class="confirm-card">
+            <div class="confirm-section-title">Your details</div>
+            <div class="confirm-row">
+              <span class="confirm-row-label">Name</span>
+              <span class="confirm-row-value" id="confirm-name">—</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-row-label">Email</span>
+              <span class="confirm-row-value" id="confirm-email">—</span>
+            </div>
+            <div class="confirm-row" id="confirm-phone-row" hidden>
+              <span class="confirm-row-label">Phone</span>
+              <span class="confirm-row-value" id="confirm-phone">—</span>
+            </div>
+          </div>
+
+          <div class="total-row">
+            <span class="total-label">Total due</span>
+            <span class="total-value" id="confirm-price">—</span>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button class="btn btn-ghost" id="step4-back">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M9 11L5 7l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back
+          </button>
+          <button class="btn btn-primary" id="step4-confirm">
+            Confirm booking
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M1 7l4 4 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 5 — Success -->
+      <section class="step-panel" id="panel-5" aria-labelledby="panel-5-title" aria-live="polite" hidden>
+        <div class="success-body">
+          <div class="success-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <path d="M6 16l7 7 13-13" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 class="success-title" id="panel-5-title">You're booked!</h2>
+          <p class="success-sub">A confirmation has been sent to <strong id="success-email"></strong>. We'll see you soon.</p>
+          <span class="success-ref" id="success-ref"></span>
+          <button class="btn btn-outline-accent" id="book-another">Book another appointment</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /* ── State ── */
+    const state = {
+      step: 1,
+      service: null,
+      date: null,
+      time: null,
+      info: {},
+    };
+
+    let calYear, calMonth;
+
+    /* ── Step navigation ── */
+
+    function goTo(step) {
+      const current = document.getElementById(`panel-${state.step}`);
+      const next    = document.getElementById(`panel-${step}`);
+      if (current) { current.classList.remove('active'); current.hidden = true; }
+      next.classList.add('active');
+      next.hidden = false;
+      next.querySelector('button, input, [tabindex="0"]')?.focus();
+
+      state.step = step;
+      updateProgress();
+      updateStepList();
+    }
+
+    function updateProgress() {
+      const pct = Math.min(state.step / 4 * 100, 100);
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.querySelector('[aria-valuenow]').setAttribute('aria-valuenow', pct);
+    }
+
+    function updateStepList() {
+      document.querySelectorAll('.step-item').forEach(el => {
+        const s = +el.dataset.step;
+        el.classList.remove('active', 'done');
+        if (s === state.step) el.classList.add('active');
+        else if (s < state.step) el.classList.add('done');
+      });
+    }
+
+    /* ── Service selection ── */
+
+    document.getElementById('services-grid').addEventListener('click', e => {
+      const opt = e.target.closest('.service-option');
+      if (!opt) return;
+      selectService(opt);
+    });
+
+    document.getElementById('services-grid').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const opt = e.target.closest('.service-option');
+        if (opt) selectService(opt);
+      }
+    });
+
+    function selectService(opt) {
+      document.querySelectorAll('.service-option').forEach(o => {
+        o.classList.remove('selected');
+        o.setAttribute('aria-selected', 'false');
+      });
+      opt.classList.add('selected');
+      opt.setAttribute('aria-selected', 'true');
+
+      state.service = {
+        key:      opt.dataset.service,
+        name:     opt.dataset.name,
+        duration: opt.dataset.duration,
+        price:    opt.dataset.price,
+      };
+
+      document.getElementById('sidebar-service-name').textContent = state.service.name;
+      document.getElementById('sidebar-duration').querySelector('span').textContent = state.service.duration;
+      document.getElementById('sidebar-price').querySelector('span').textContent = state.service.price;
+
+      const nextBtn = document.getElementById('step1-next');
+      nextBtn.disabled = false;
+      nextBtn.setAttribute('aria-disabled', 'false');
+    }
+
+    document.getElementById('step1-next').addEventListener('click', () => {
+      if (!state.service) return;
+      goTo(2);
+      initCalendar();
+    });
+
+    /* ── Calendar ── */
+
+    const DAYS     = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+    const MONTHS   = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const BOOKED   = new Set(['10:00 AM','1:00 PM']); // demo
+
+    function initCalendar() {
+      const now = new Date();
+      calYear  = now.getFullYear();
+      calMonth = now.getMonth();
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid  = document.getElementById('cal-grid');
+      const label = document.getElementById('cal-month-label');
+      label.textContent = `${MONTHS[calMonth]} ${calYear}`;
+
+      grid.innerHTML = '';
+
+      DAYS.forEach(d => {
+        const h = document.createElement('div');
+        h.className = 'cal-day-header';
+        h.textContent = d;
+        grid.appendChild(h);
+      });
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const today = new Date();
+
+      for (let i = 0; i < firstDay; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'cal-day empty';
+        blank.setAttribute('aria-hidden', 'true');
+        grid.appendChild(blank);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-day';
+        cell.textContent = d;
+        cell.setAttribute('role', 'gridcell');
+
+        const date = new Date(calYear, calMonth, d);
+        const isToday = date.toDateString() === today.toDateString();
+        const isPast  = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+
+        if (isToday) cell.classList.add('today');
+
+        if (isPast || isWeekend) {
+          cell.classList.add('disabled');
+          cell.setAttribute('aria-disabled', 'true');
+          cell.setAttribute('tabindex', '-1');
+        } else {
+          cell.setAttribute('tabindex', '0');
+          const dateStr = date.toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+          cell.setAttribute('aria-label', dateStr);
+
+          if (state.date && state.date.getTime() === date.getTime()) {
+            cell.classList.add('selected');
+            cell.setAttribute('aria-selected', 'true');
+          }
+
+          cell.addEventListener('click', () => selectDate(date, cell));
+          cell.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectDate(date, cell); }
+          });
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function selectDate(date, cell) {
+      document.querySelectorAll('.cal-day.selected').forEach(c => {
+        c.classList.remove('selected');
+        c.removeAttribute('aria-selected');
+      });
+      cell.classList.add('selected');
+      cell.setAttribute('aria-selected', 'true');
+
+      state.date = date;
+      state.time = null;
+
+      renderTimeSlots(date);
+    }
+
+    function renderTimeSlots(date) {
+      const section = document.getElementById('time-slots-section');
+      const heading = document.getElementById('time-slots-heading');
+      const grid    = document.getElementById('time-slots-grid');
+
+      heading.textContent = date.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+      grid.innerHTML = '';
+
+      const slots = ['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM',
+                     '12:00 PM','12:30 PM','1:00 PM','1:30 PM','2:00 PM','2:30 PM',
+                     '3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
+
+      slots.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'time-slot' + (BOOKED.has(t) ? ' booked' : '');
+        btn.textContent = t;
+
+        if (BOOKED.has(t)) {
+          btn.disabled = true;
+          btn.setAttribute('aria-label', `${t} — unavailable`);
+        } else {
+          btn.setAttribute('aria-label', t);
+          btn.setAttribute('role', 'option');
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.time-slot.selected').forEach(s => {
+              s.classList.remove('selected');
+              s.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('selected');
+            btn.setAttribute('aria-selected', 'true');
+            state.time = t;
+
+            const next = document.getElementById('step2-next');
+            next.disabled = false;
+            next.setAttribute('aria-disabled', 'false');
+          });
+        }
+
+        grid.appendChild(btn);
+      });
+
+      section.hidden = false;
+      document.getElementById('step2-next').disabled = true;
+      document.getElementById('step2-next').setAttribute('aria-disabled', 'true');
+    }
+
+    document.getElementById('cal-prev').addEventListener('click', () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+
+    document.getElementById('cal-next').addEventListener('click', () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+
+    document.getElementById('step2-back').addEventListener('click', () => goTo(1));
+    document.getElementById('step2-next').addEventListener('click', () => goTo(3));
+
+    /* ── Contact form ── */
+
+    document.getElementById('step3-back').addEventListener('click', () => goTo(2));
+    document.getElementById('step3-next').addEventListener('click', () => {
+      if (validateForm()) goTo(4), populateConfirm();
+    });
+
+    function validateForm() {
+      let valid = true;
+
+      function check(fieldId, inputId, test) {
+        const field = document.getElementById(fieldId);
+        const input = document.getElementById(inputId);
+        const ok    = test(input.value.trim());
+        field.classList.toggle('has-error', !ok);
+        input.classList.toggle('error', !ok);
+        if (!ok) valid = false;
+        return ok;
+      }
+
+      check('field-first', 'first-name', v => v.length > 0);
+      check('field-last',  'last-name',  v => v.length > 0);
+      check('field-email', 'email',      v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+
+      return valid;
+    }
+
+    ['first-name','last-name','email'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        const field = id === 'first-name' ? 'field-first' : id === 'last-name' ? 'field-last' : 'field-email';
+        document.getElementById(field).classList.remove('has-error');
+        document.getElementById(id).classList.remove('error');
+      });
+    });
+
+    function populateConfirm() {
+      const first  = document.getElementById('first-name').value.trim();
+      const last   = document.getElementById('last-name').value.trim();
+      const email  = document.getElementById('email').value.trim();
+      const prefix = document.getElementById('phone-prefix').value;
+      const phone  = document.getElementById('phone').value.trim();
+
+      state.info = { first, last, email, phone: phone ? `${prefix} ${phone}` : '' };
+
+      document.getElementById('confirm-service').textContent  = state.service.name;
+      document.getElementById('confirm-date').textContent     = state.date.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+      document.getElementById('confirm-time').textContent     = state.time;
+      document.getElementById('confirm-duration').textContent = state.service.duration;
+      document.getElementById('confirm-name').textContent     = `${first} ${last}`;
+      document.getElementById('confirm-email').textContent    = email;
+      document.getElementById('confirm-price').textContent    = state.service.price;
+
+      const phoneRow = document.getElementById('confirm-phone-row');
+      if (state.info.phone) {
+        phoneRow.hidden = false;
+        document.getElementById('confirm-phone').textContent = state.info.phone;
+      } else {
+        phoneRow.hidden = true;
+      }
+    }
+
+    /* ── Confirm ── */
+
+    document.getElementById('step4-back').addEventListener('click', () => goTo(3));
+    document.getElementById('step4-confirm').addEventListener('click', () => {
+      const btn = document.getElementById('step4-confirm');
+      btn.disabled = true;
+      btn.textContent = 'Confirming…';
+
+      setTimeout(() => {
+        document.getElementById('success-email').textContent = state.info.email;
+        document.getElementById('success-ref').textContent   = 'Ref: ' + Math.random().toString(36).slice(2,8).toUpperCase();
+        document.querySelectorAll('.step-item').forEach(el => el.classList.remove('active','done'));
+        document.getElementById('progress-fill').style.width = '100%';
+        goTo(5);
+      }, 900);
+    });
+
+    /* ── Start over ── */
+
+    document.getElementById('book-another').addEventListener('click', () => {
+      state.service = null; state.date = null; state.time = null; state.info = {};
+
+      document.querySelectorAll('.service-option').forEach(o => {
+        o.classList.remove('selected');
+        o.setAttribute('aria-selected','false');
+      });
+
+      document.getElementById('step1-next').disabled = true;
+      document.getElementById('step1-next').setAttribute('aria-disabled','true');
+      document.getElementById('sidebar-service-name').textContent = 'Choose a service';
+      document.getElementById('sidebar-duration').querySelector('span').textContent = '—';
+      document.getElementById('sidebar-price').querySelector('span').textContent = '—';
+      document.getElementById('contact-form').reset();
+
+      const btn = document.getElementById('step4-confirm');
+      btn.disabled = false;
+      btn.innerHTML = `Confirm booking <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7l4 4 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+      updateStepList();
+      goTo(1);
+    });
+  </script>
+</body>
+</html>
